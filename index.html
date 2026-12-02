@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en"><head>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>Commercial Excellence Workbench</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: header, sticky tab bar, one panel at a time. Each panel = one commercial-excellence workstream. */
+:root{
+  --bg:#f5f7fb; --surface:#ffffff; --sunk:#eef1f7; --line:#d9dfea;
+  --fg:#16203a; --muted:#5b6680; --accent:#2f55d4; --accent-soft:#e3e9fc;
+  --good:#1f8a5b; --good-soft:#dff3e9; --warn:#b26a00; --warn-soft:#fbeed8; --bad:#c23b3b; --bad-soft:#fbe3e3;
+  --cvd:#2f55d4; --cns:#8a4fd1; --pain:#d9822b;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1424; --surface:#171e33; --sunk:#121829; --line:#2a3452;
+  --fg:#e6eaf5; --muted:#9aa5c2; --accent:#7d9bff; --accent-soft:#222e55;
+  --good:#4fc28c; --good-soft:#163527; --warn:#f0a84a; --warn-soft:#3a2b14; --bad:#ff7b7b; --bad-soft:#3d1c22;
+  --cvd:#7d9bff; --cns:#b98cf2; --pain:#f0a84a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1424; --surface:#171e33; --sunk:#121829; --line:#2a3452;
+  --fg:#e6eaf5; --muted:#9aa5c2; --accent:#7d9bff; --accent-soft:#222e55;
+  --good:#4fc28c; --good-soft:#163527; --warn:#f0a84a; --warn-soft:#3a2b14; --bad:#ff7b7b; --bad-soft:#3d1c22;
+  --cvd:#7d9bff; --cns:#b98cf2; --pain:#f0a84a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3,h4{margin:0;text-wrap:balance;line-height:1.2}
+h1{font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+h4{font-size:13px;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:72ch}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+header{display:grid;gap:12px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:8px;border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tabs button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent)}
+.tabs button:focus-visible,.btn:focus-visible,.seg button:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{display:none;gap:20px}
+.panel.on{display:grid}
+.step{display:grid;gap:14px}
+.step-head{display:grid;gap:6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;display:grid;gap:12px;align-content:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dash{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.dash,.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.file{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.file-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.file-top b{font-size:14px}
+.file-top span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+pre.raw{margin:0;padding:12px 14px;font-family:var(--mono);font-size:12px;line-height:1.6;overflow-x:auto;background:var(--sunk);flex:1}
+.quirks{padding:10px 14px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px}
+.quirk{background:var(--bad-soft);color:var(--bad);border-radius:6px;padding:1px 7px;font-size:12px}
+.checks{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;transition:opacity .3s}
+.checks li .dot{width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:2px}
+.checks li.pending{opacity:.35}
+.checks li.pending .dot{background:var(--line)}
+.harm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px}
+@media (max-width:820px){.harm{grid-template-columns:1fr}}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right}
+td.wrap-ok{white-space:normal}
+td code{font-family:var(--mono);font-size:12px;background:var(--sunk);padding:1px 5px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600;font-size:14px}
+.btn.ghost{background:var(--sunk);color:var(--fg);border:1px solid var(--line)}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:7px;font-size:13px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+label.f{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+select{font:inherit;font-size:14px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:4px;min-width:0}
+.tile .k{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile .s{font-size:13px;color:var(--muted)}
+svg text{fill:var(--muted);font-family:var(--sans)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.mute{background:var(--sunk);color:var(--muted)}
+.notes{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.notes li{border-left:3px solid var(--line);padding:4px 0 4px 12px;font-size:14px}
+.notes li.bad{border-color:var(--bad)} .notes li.good{border-color:var(--good)} .notes li.warn{border-color:var(--warn)}
+.notes li b{display:block}
+.small{font-size:13px;color:var(--muted)}
+.spark{display:grid;grid-template-columns:90px 1fr 70px;align-items:center;gap:10px;font-size:13px}
+.spark svg{width:100%;height:28px}
+.hbar{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:13px}
+.hbar .t{height:14px;background:var(--sunk);border-radius:7px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--accent);border-radius:7px;transition:width .3s}
+.hbar.click{cursor:pointer;border-radius:8px;padding:3px 4px;margin:-3px -4px}
+.hbar.click[aria-pressed="true"]{background:var(--accent-soft)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:0}
+.map3{display:grid;grid-template-columns:1.1fr 1.3fr 1.4fr;gap:10px}
+@media (max-width:820px){.map3{display:none}}
+.maprow{display:grid;grid-template-columns:1.1fr 1.3fr 1.4fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+@media (max-width:820px){.maprow{grid-template-columns:1fr}}
+.maprow b{font-size:14px}
+.gantt{display:grid;gap:6px}
+.grow{display:grid;grid-template-columns:110px repeat(7,minmax(0,1fr)) 96px;gap:6px;align-items:stretch;font-size:12.5px}
+@media (max-width:820px){.grow{grid-template-columns:90px repeat(7,minmax(70px,1fr)) 90px}.gscroll{overflow-x:auto}}
+.gh{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:2px 4px}
+.gc{border-radius:7px;padding:5px 6px;display:grid;gap:1px;background:var(--sunk);align-content:center;text-align:center;line-height:1.25}
+.gc.done{background:var(--good-soft);color:var(--good)}
+.gc.late1{background:var(--warn-soft);color:var(--warn)}
+.gc.late2{background:var(--bad-soft);color:var(--bad)}
+.gc small{font-size:11px;opacity:.85}
+.gn{font-weight:600;display:flex;align-items:center}
+.out{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px;display:grid;gap:8px}
+.out h4{color:var(--accent)}
+.out ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.review{border-left:3px solid var(--warn);background:var(--warn-soft);color:var(--fg);padding:8px 12px;border-radius:0 8px 8px 0;font-size:13px}
+.cal{display:grid;grid-template-columns:90px repeat(12,minmax(0,1fr));gap:3px;font-size:12px;min-width:760px}
+.cal .wk{font-size:11px;text-align:center;color:var(--muted);font-weight:600}
+.cal .au{font-weight:600;display:flex;align-items:center;font-size:12.5px}
+.cal .bar{border-radius:6px;padding:3px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.cal .bar.g{background:var(--good-soft);color:var(--good)}
+.cal .empty{background:repeating-linear-gradient(45deg,var(--sunk),var(--sunk) 4px,transparent 4px,transparent 8px);border-radius:4px;min-height:30px}
+.cal .gap{min-height:30px;border-radius:4px;border:1px dashed var(--bad);background:var(--bad-soft)}
+.stackbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--sunk)}
+.stackbar i{display:block;height:100%}
+.pilot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.pilot{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.pilot{grid-template-columns:1fr}}
+.pilot div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:4px;align-content:start}
+.pilot div b{font-size:14px}
+.pilot div span{font-size:13px;color:var(--muted)}
+.pilot div em{font-style:normal;font-size:12px;font-weight:600;color:var(--accent)}
+.proof{font-size:12.5px;color:var(--good);font-weight:600}
+ul.plain{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;display:grid;gap:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head><body>
+
+<div class="wrap">
+  <header>
+    <span class="tag">Demo with made-up data</span>
+    <h1>Commercial Excellence Workbench</h1>
+    <p class="lede">Eight small working examples of what one person with programme-management discipline and hands-on LLM skills could build for a multi-market commercial team. Click through the tabs and change the controls. Prepared by Nirali Parekh. Every product, market result, partner and number is invented for illustration.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Workbench sections" id="tabs"></nav>
+
+  <!-- 0 Overview -->
+  <section class="panel" id="p-overview" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Start here</span><h2>One workbench, five kinds of work</h2>
+      <p class="lede">The tabs are built around the pillars that commercial and marketing excellence roles at pharma companies typically cover: insights and performance, launch excellence, marketing toolkits, field-tool adoption and capability, and programme discipline across markets. Each tab lists the work I have already done that it draws on.</p></div>
+    <div class="card" id="mapcard"></div>
+    <div class="grid3">
+      <div class="card"><h3>How it works</h3><p class="small">Each tab runs on made-up data in this page. In real use the same logic would read from the team's own exports and tools, with a person reviewing the output before anything is shared.</p></div>
+      <div class="card"><h3>What an LLM does here</h3><p class="small">Reads messy files, maps names and formats, drafts summaries and first versions, translates field notes and groups them into themes. It does not approve content, make decisions or touch patient data.</p></div>
+      <div class="card"><h3>What a person does</h3><p class="small">Agrees the standards, checks the output, owns the decision. The aim is fewer hours spent assembling information, and more spent acting on it.</p></div>
+    </div>
+  </section>
+
+  <!-- 1 Performance -->
+  <section class="panel" id="p-perf" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Insights and performance management</span><h2>One weekly view across markets</h2>
+      <p class="lede">Every market reports in its own format, language and currency. Here is how three messy monthly files become one standard view, with notes on what needs attention and a simple forecast.</p></div>
+    <h3>1 · What arrives today</h3>
+    <div class="grid3" id="files"></div>
+    <h3>2 · Harmonised and checked</h3>
+    <div class="harm">
+      <div class="card"><div class="toolbar"><h3>Checks</h3><button class="btn" id="run" type="button">Run again</button></div><ul class="checks" id="checks"></ul></div>
+      <div class="card"><h3>Product names mapped to the master list</h3><div class="tbl-wrap"><table id="map"></table></div></div>
+    </div>
+    <h3>3 · November 2026 at a glance</h3>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Therapy area" id="filter"></div><span class="small">Values in USD at illustrative rates</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="dash">
+      <div class="card"><h3>Sales achievement vs target, by market and therapy</h3><div class="legend" id="legend"></div>
+        <svg id="chart" viewBox="0 0 560 300" role="img" aria-label="Bar chart of sales achievement against target"></svg></div>
+      <div class="card"><h3>This week's notes</h3><p class="small">The kind of summary an LLM would draft from the data, for a person to check before it goes out.</p><ul class="notes" id="notes"></ul></div>
+    </div>
+    <div class="dash">
+      <div class="card"><h3>Detail by market and therapy</h3><div class="tbl-wrap"><table id="detail"></table></div></div>
+      <div class="card"><h3>Three-month trend, selected therapies</h3><div id="sparks" style="display:grid;gap:10px"></div></div>
+    </div>
+    <h3>4 · What if? A simple three-month forecast</h3>
+    <div class="card">
+      <div class="grid3">
+        <label class="f">Market<select id="fm"></select></label>
+        <label class="f">Assumed monthly growth: <span id="fgv">+2.0%</span><input type="range" id="fg" min="-5" max="10" step="0.5" value="2"></label>
+        <label class="f">Target growth per month: <span id="ftv">+1.0%</span><input type="range" id="ft" min="0" max="5" step="0.5" value="1"></label>
+      </div>
+      <svg id="fc" viewBox="0 0 640 220" role="img" aria-label="Sales history and three-month projection against target"></svg>
+      <p class="small" id="fnote"></p>
+    </div>
+  </section>
+
+  <!-- 2 Launch -->
+  <section class="panel" id="p-launch" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Launch excellence</span><h2>Launch control tower</h2>
+      <p class="lede">One new product launching in eight markets, tracked as a plan of seven gates per market. A slip at an early gate pushes every gate that depends on it. Delay one gate below to see the knock-on effect on the launch date.</p>
+      <span class="proof">Draws on: a time-and-action plan for every style, with delays flagged to buyers as soon as they appear (about 100,000 pieces a month).</span></div>
+    <div class="card">
+      <div class="grid4">
+        <label class="f">Market<select id="lm"></select></label>
+        <label class="f">Gate<select id="lg"></select></label>
+        <label class="f">Extra delay: <span id="ldv">0 weeks</span><input type="range" id="ld" min="0" max="10" step="1" value="0"></label>
+        <div style="display:flex;align-items:end"><button class="btn ghost" id="lreset" type="button">Reset</button></div>
+      </div>
+    </div>
+    <div class="tiles" id="ltiles"></div>
+    <div class="card"><h3>Gates by market (week numbers; today is week 10)</h3><div class="gscroll"><div class="gantt" id="gantt"></div></div>
+      <div class="legend"><span><i style="background:var(--good-soft)"></i>Done</span><span><i style="background:var(--sunk)"></i>On plan</span><span><i style="background:var(--warn-soft)"></i>1–2 weeks late</span><span><i style="background:var(--bad-soft)"></i>3+ weeks late</span></div></div>
+    <div class="card"><h3>Early-warning notes</h3><ul class="notes" id="lnotes"></ul></div>
+  </section>
+
+  <!-- 3 Toolkit -->
+  <section class="panel" id="p-kit" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Marketing excellence and toolkits</span><h2>An AI toolkit for product managers</h2>
+      <p class="lede">Standard templates that give each product manager a good first draft in minutes, so their time goes into judgement. Pick a template and see an example of the output. Everything is a draft for the product manager to edit and for medical and regulatory review to approve.</p>
+      <span class="proof">Draws on: daily use of Claude, Claude Code and ChatGPT to plan campaigns, write listings and analyse sales for 450+ styles.</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Template" id="kitseg"></div></div>
+    <div class="dash">
+      <div class="card" id="kitin"></div>
+      <div class="card" id="kitout"></div>
+    </div>
+  </section>
+
+  <!-- 4 Field voice -->
+  <section class="panel" id="p-voice" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Insights from the field</span><h2>What doctors and pharmacists are saying</h2>
+      <p class="lede">Reps write call notes in local languages. An LLM can translate them, group them into themes and show what is changing by market and therapy, so the monthly review starts from the real conversations. Click a theme to filter the notes.</p>
+      <span class="proof">Draws on: turning raw marketplace, returns and review data into decisions on what to restock, change or drop.</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Therapy area" id="vfilter"></div><span class="small">18 sample notes from three markets</span></div>
+    <div class="dash">
+      <div class="card"><h3>Themes, by number of notes</h3><div id="themes" style="display:grid;gap:8px"></div>
+        <p class="small">Safety or medical questions are never analysed here. They are flagged and sent to the safety and medical teams within their required timelines.</p></div>
+      <div class="card"><h3>By market</h3><div id="vmarkets" style="display:grid;gap:8px"></div></div>
+    </div>
+    <div class="card"><h3 id="vtitle">All notes</h3><div class="tbl-wrap"><table id="vtable"></table></div></div>
+  </section>
+
+  <!-- 5 Calendar -->
+  <section class="panel" id="p-cal" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Omnichannel</span><h2>One calendar for doctor, patient and pharmacy campaigns</h2>
+      <p class="lede">Twelve weeks across three markets. The calendar shows where a global asset is being reused, and where an audience has no activity for weeks.</p>
+      <span class="proof">Draws on: one calendar across five channels and a new product drop every month at a consumer brand.</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Market" id="cfilter"></div></div>
+    <div class="tiles" id="ctiles"></div>
+    <div class="card"><div class="tbl-wrap"><div class="cal" id="cal" style="min-width:760px"></div></div>
+      <div class="legend"><span><i style="background:var(--good-soft)"></i>Global asset reused</span><span><i style="background:var(--accent-soft)"></i>Local asset</span><span><i style="background:var(--bad-soft);border:1px dashed var(--bad)"></i>Gap of 3+ weeks</span></div></div>
+    <div class="card"><h3>Suggestions</h3><ul class="notes" id="cnotes"></ul></div>
+  </section>
+
+  <!-- 6 Partners -->
+  <section class="panel" id="p-part" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Partner-led markets</span><h2>Partner scorecard</h2>
+      <p class="lede">Markets served through partners are hard to compare. One score per partner, with weights you can change to match what matters most this quarter.</p>
+      <span class="proof">Draws on: managing buyers and vendors across many accounts, with bi-weekly goods-receipt reviews against targets.</span></div>
+    <div class="card"><h3>Weights</h3><div class="grid3" id="wsl"></div></div>
+    <div class="card"><div class="tbl-wrap"><table id="ptable"></table></div></div>
+    <div class="card"><h3>Flags</h3><ul class="notes" id="pnotes"></ul></div>
+  </section>
+
+  <!-- 7 Adoption -->
+  <section class="panel" id="p-adopt" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Field tools and capability building</span><h2>Making sure the tools actually get used</h2>
+      <p class="lede">A new CRM or reporting tool only pays back if reps use it well. This tracker shows each market's funnel from trained to active to good-quality notes, and suggests where to act first.</p>
+      <span class="proof">Draws on: a company-wide system rollout that won over the most resistant team, and a stock-request system now used by 1,000+ scientists.</span></div>
+    <div class="toolbar"><div class="seg" role="group" aria-label="Market" id="afilter"></div></div>
+    <div class="dash">
+      <div class="card"><h3>From trained to quality use</h3><div id="funnel" style="display:grid;gap:14px"></div></div>
+      <div class="card"><h3 id="atitle">What to do first</h3><ul class="notes" id="anotes"></ul></div>
+    </div>
+    <h3>The playbook I would follow</h3>
+    <div class="grid4">
+      <div class="card"><h4>Build it around the workflow</h4><p class="small">The stock-request system took requests from about 5 minutes to under 30 seconds because it followed how scientists already worked.</p></div>
+      <div class="card"><h4>Win the sceptics early</h4><p class="small">In a company-wide system rollout, the most resistant team came round once the system matched their routine.</p></div>
+      <div class="card"><h4>Name a champion per market</h4><p class="small">One respected user in each market, with a monthly slot to share what works.</p></div>
+      <div class="card"><h4>Show a weekly scoreboard</h4><p class="small">Visible usage by team and fast fixes for friction, so people see their effort lead to changes.</p></div>
+    </div>
+  </section>
+
+  <!-- 8 Pilot -->
+  <section class="panel" id="p-pilot" role="tabpanel">
+    <div class="step-head"><span class="eyebrow">Where to go next</span><h2>Ideas to explore in more detail, starting where the gap is largest</h2>
+      <p class="lede">This is a demo, not a proposal. These are three areas I think are worth a closer look, with the right team and guidance. A gap analysis would show which is closest to the real need, and which other areas need deeper analysis.</p></div>
+    <div class="grid3">
+      <div class="card"><span class="pill good">Idea A</span><h3>Weekly performance view</h3><p class="small">Two markets, one therapy. One standard weekly view and notes replace a monthly manual process.</p><p><b>What to look at:</b> hours spent per cycle, and days from month-end to review.</p></div>
+      <div class="card"><span class="pill good">Idea B</span><h3>Launch tracker</h3><p class="small">One upcoming launch tracked across all its markets, gate by gate, with early warnings.</p><p><b>What to look at:</b> how early slips are seen today compared with what is possible.</p></div>
+      <div class="card"><span class="pill good">Idea C</span><h3>Toolkit for one therapy team</h3><p class="small">A prompt library and templates for one team of product managers, reviewed with medical and regulatory colleagues.</p><p><b>What to look at:</b> time to first draft, and product-manager feedback.</p></div>
+    </div>
+    <h3>A possible way to explore any of them</h3>
+    <div class="pilot">
+      <div><em>Step 1</em><b>Listen</b><span>Meet the people involved, understand what they need and how work runs today.</span></div>
+      <div><em>Step 2</em><b>Gap analysis</b><span>Compare where the team is with where leadership wants it to be, and rank the gaps.</span></div>
+      <div><em>Step 3</em><b>Try on real data</b><span>Test the closest idea on a small, agreed scope, checked against existing figures.</span></div>
+      <div><em>Step 4</em><b>Decide together</b><span>Review what worked, then agree whether to widen it, change it, or stop.</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>What I would need</h3><ul class="plain"><li>A named point person on the team</li><li>Sample exports with any personal data removed</li><li>A contact in medical, regulatory and data privacy to agree the safeguards</li><li>Sign-off from IT on which tools may be used with company data</li></ul></div>
+      <div class="card"><h3>Safeguards from day one</h3><ul class="plain"><li>No patient-level or personal data in the workflow</li><li>Promotional and patient-facing material goes through the normal medical and regulatory review</li><li>Safety information goes to the safety team, not into analytics</li><li>Every output is checked by a person before it is used</li></ul></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>This workbench is an illustration prepared by Nirali Parekh. It is not based on any company's data, systems or branding, and nothing in it describes how any company works today.</p>
+    <p>Illustrative exchange rates: 1 USD = 129 KES = 18.5 MXN = 0.92 EUR. Products, partners, notes and figures are made up.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const pct=x=>Math.round(x*100)+"%";
+const fmtUSD=k=>"$"+(k>=1000?(k/1000).toFixed(2)+"M":Math.round(k)+"k");
+const THS=["CVD","CNS","Pain"], THC={CVD:"var(--cvd)",CNS:"var(--cns)",Pain:"var(--pain)"};
+function seg(el,items,cur,cb){el.innerHTML=items.map(([v,l])=>`<button type="button" aria-pressed="${v===cur}" data-v="${v}">${l}</button>`).join("");
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;[...el.children].forEach(x=>x.setAttribute("aria-pressed",x===b));cb(b.dataset.v)}}
+
+/* ---------- Tabs ---------- */
+const TABS=[["overview","Overview"],["perf","Performance"],["launch","Launch tower"],["kit","PM toolkit"],["voice","Field voice"],["cal","Campaign calendar"],["part","Partners"],["adopt","Tool adoption"],["pilot","Ideas to explore"]];
+$("tabs").innerHTML=TABS.map(([id,l],i)=>`<button type="button" role="tab" id="t-${id}" aria-selected="${i===0}" aria-controls="p-${id}" tabindex="${i===0?0:-1}">${l}</button>`).join("");
+function show(id){TABS.forEach(([k])=>{const on=k===id;$("p-"+k).classList.toggle("on",on);const t=$("t-"+k);t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});try{history.replaceState(null,"","#"+id)}catch(e){}}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;show(b.id.slice(2));window.scrollTo({top:0,behavior:"smooth"})});
+$("tabs").addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const ids=TABS.map(t=>t[0]);const cur=ids.findIndex(k=>$("t-"+k).getAttribute("aria-selected")==="true");const n=ids[(cur+(e.key==="ArrowRight"?1:ids.length-1))%ids.length];show(n);$("t-"+n).focus()});
+let start="overview";try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))start=h}catch(e){}
+show(start);
+
+/* ---------- Overview ---------- */
+const MAP=[
+ ["Insights and performance management","Performance tab, Partner scorecard","A weekly KPI workflow that moved reviews from monthly to weekly, with margins and stock turns up about 50%."],
+ ["Launch excellence","Launch tower","A time-and-action plan for every style across about 100,000 pieces a month, with delays flagged early."],
+ ["Marketing excellence and toolkits","PM toolkit, Campaign calendar","One calendar across five channels and a new drop every month; 450+ styles launched, 80% sell-through in six months."],
+ ["Field tools, adoption and capability","Tool adoption, Field voice","A company-wide system rollout that won over the most resistant team; a stock-request system used by 1,000+ scientists."],
+ ["Programme management across markets","Ideas to explore","10+ concurrent IT projects at Merck across California, Prague and Russia, owning schedules, budgets and vendors."]];
+$("mapcard").innerHTML=`<div class="map3"><h4>Workstream</h4><h4>Where to see it here</h4><h4>Work I have already done</h4></div>`+MAP.map(r=>`<div class="maprow"><b>${r[0]}</b><span>${r[1]}</span><span>${r[2]}</span></div>`).join("");
+
+/* ---------- Performance ---------- */
+const PRODUCTS=[
+ {id:"ATV10",name:"Atorvastatin 10 mg",th:"CVD",price:2.1,al:{KE:"ATORVA-10",MX:"Atorvastatina 10 mg",FR:"Atorvastatine 10mg"}},
+ {id:"TEL40",name:"Telmisartan 40 mg",th:"CVD",price:2.6,al:{KE:"TELMI 40",MX:"Telmisartán 40mg",FR:"Telmisartan 40 mg"}},
+ {id:"ESC10",name:"Escitalopram 10 mg",th:"CNS",price:3.2,al:{KE:"ESCIT10",MX:"Escitalopram 10mg",FR:"Escitalopram 10 mg"}},
+ {id:"PRG75",name:"Pregabalin 75 mg",th:"CNS",price:3.8,al:{KE:"PREGA75",MX:"Pregabalina 75 mg",FR:"Prégabaline 75mg"}},
+ {id:"ETO90",name:"Etoricoxib 90 mg",th:"Pain",price:2.9,al:{KE:"ETORI90",MX:"Etoricoxib 90",FR:"Étoricoxib 90mg"}},
+ {id:"ACE100",name:"Aceclofenac 100 mg",th:"Pain",price:1.7,al:{KE:"ACECLO100",MX:"Aceclofenaco 100",FR:"Acéclofénac 100mg"}}];
+const MARKETS=[{id:"KE",name:"Kenya",cur:"KES",fx:129},{id:"MX",name:"Mexico",cur:"MXN",fx:18.5},{id:"FR",name:"France",cur:"EUR",fx:0.92}];
+const SALES={ // USD thousands [Sep, Oct, Nov, Nov target]
+ KE:{ATV10:[42,45,51,48],TEL40:[30,31,33,35],ESC10:[18,19,17,22],PRG75:[12,14,15,15],ETO90:[25,29,36,30],ACE100:[20,22,27,23]},
+ MX:{ATV10:[120,118,124,130],TEL40:[88,92,95,95],ESC10:[64,58,49,66],PRG75:[40,42,41,45],ETO90:[55,57,60,58],ACE100:[38,37,39,40]},
+ FR:{ATV10:[150,152,149,155],TEL40:[70,72,74,72],ESC10:[60,62,66,63],PRG75:[45,47,52,48],ETO90:[30,29,27,33],ACE100:[22,21,20,24]}};
+const CALLS={KE:{CVD:[820,900],CNS:[410,600],Pain:[760,700]},MX:{CVD:[1450,1500],CNS:[980,1100],Pain:[900,950]},FR:{CVD:[610,650],CNS:[520,500],Pain:[300,450]}};
+function raw(m){
+  const rows=PRODUCTS.map(p=>{const usd=SALES[m.id][p.id][2]*1000,loc=usd*m.fx,units=Math.round(usd/p.price),calls=Math.round(CALLS[m.id][p.th][0]/2);return{p,loc,units,calls}});
+  if(m.id==="KE")return{fname:"KE_sales_nov.csv",text:"Month,Item Code,Qty,Net Value KES,Rep Calls\n"+rows.map(r=>`Nov-26,${r.p.al.KE},${r.units},${Math.round(r.loc)},${r.calls}`).join("\n"),q:["Codes, not names","KES","Mon-YY dates"]};
+  if(m.id==="MX")return{fname:"ventas_MX_2026-11.csv",text:"Mes;Producto;Unidades;Venta neta MXN;Visitas médicas\n"+rows.map(r=>`2026-11;${r.p.al.MX};${r.units};${Math.round(r.loc).toLocaleString("en-US")};${r.calls}`).join("\n"),q:["Spanish headers","Semicolons","MXN"]};
+  return{fname:"FR_CA_novembre.csv",text:"Période;Produit;Unités;CA net (€);Visites\n"+rows.map(r=>`nov. 2026;${r.p.al.FR};${r.units.toLocaleString("fr-FR")};${r.loc.toFixed(2).replace(".",",")};${r.calls}`).join("\n"),q:["French headers","Decimal commas","EUR"]}}
+$("files").innerHTML=MARKETS.map(m=>{const r=raw(m);return`<div class="file"><div class="file-top"><b>${m.name}</b><span>${r.fname}</span></div><pre class="raw">${esc(r.text)}</pre><div class="quirks">${r.q.map(x=>`<span class="quirk">${x}</span>`).join("")}</div></div>`}).join("");
+const CHECKS=["15 column headers in 3 languages mapped to 5 standard fields","18 product names matched to 6 master products","3 date formats unified to November 2026","Decimal commas and thousands separators fixed","KES, MXN and EUR converted to USD","Totals reconciled with each market's file: no rows lost"];
+function drawChecks(n){$("checks").innerHTML=CHECKS.map((c,i)=>`<li class="${i<n?"":"pending"}"><span class="dot">${i<n?"✓":""}</span><span>${c}</span></li>`).join("")}
+drawChecks(CHECKS.length);let timer=null;
+$("run").addEventListener("click",()=>{clearInterval(timer);let n=0;drawChecks(0);timer=setInterval(()=>{n++;drawChecks(n);if(n>=CHECKS.length)clearInterval(timer)},350)});
+$("map").innerHTML=`<thead><tr><th>Master product</th><th>Therapy</th><th>Kenya</th><th>Mexico</th><th>France</th></tr></thead><tbody>`+PRODUCTS.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.th}</td><td><code>${p.al.KE}</code></td><td><code>${p.al.MX}</code></td><td><code>${p.al.FR}</code></td></tr>`).join("")+"</tbody>";
+function cell(m,th){const ps=PRODUCTS.filter(p=>p.th===th);const s=i=>ps.reduce((a,p)=>a+SALES[m][p.id][i],0);return{sep:s(0),oct:s(1),nov:s(2),tgt:s(3),calls:CALLS[m][th][0],plan:CALLS[m][th][1]}}
+const status=a=>a<0.9?"bad":a<1?"warn":"good";
+let cur="All";
+seg($("filter"),[["All","All therapies"],...THS.map(t=>[t,t])],"All",v=>{cur=v;render()});
+$("legend").innerHTML=THS.map(t=>`<span><i style="background:${THC[t]}"></i>${t}</span>`).join("")+`<span><i style="background:transparent;border-top:2px dashed var(--muted);height:0;width:14px"></i>Target (100%)</span>`;
+function render(){
+  const ths=cur==="All"?THS:[cur];const cells=[];MARKETS.forEach(m=>ths.forEach(t=>cells.push({m,t,...cell(m.id,t)})));
+  const tot=k=>cells.reduce((a,c)=>a+c[k],0);const ach=tot("nov")/tot("tgt"),mom=tot("nov")/tot("oct")-1,cov=tot("calls")/tot("plan"),flagged=cells.filter(c=>c.nov/c.tgt<0.9).length;
+  $("tiles").innerHTML=[["Sales, Nov",fmtUSD(tot("nov")),"Target "+fmtUSD(tot("tgt"))],["Achievement",pct(ach),(mom>=0?"+":"")+(mom*100).toFixed(1)+"% vs October"],["Doctor visits",tot("calls").toLocaleString("en-US"),pct(cov)+" of plan"],["Needs attention",String(flagged),"market and therapy pairs under 90%"]].map(([k,v,s])=>`<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+  const W=560,H=300,L=44,R=12,T=14,B=34,max=1.3,cw=(W-L-R)/MARKETS.length,bw=Math.min(34,(cw-30)/THS.length),y=v=>T+(H-T-B)*(1-v/max);let s="";
+  [0,.25,.5,.75,1,1.25].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11">${Math.round(v*100)}%</text>`});
+  MARKETS.forEach((m,i)=>{const x0=L+i*cw+(cw-bw*THS.length-6*(THS.length-1))/2;THS.forEach((t,j)=>{const c=cell(m.id,t),a=c.nov/c.tgt,x=x0+j*(bw+6),dim=cur!=="All"&&t!==cur;
+    s+=`<rect x="${x}" y="${y(a)}" width="${bw}" height="${y(0)-y(a)}" rx="3" fill="${THC[t]}" opacity="${dim?.2:1}"><title>${m.name} ${t}: ${pct(a)} of target</title></rect>`;if(!dim)s+=`<text x="${x+bw/2}" y="${y(a)-5}" text-anchor="middle" font-size="10.5" style="fill:var(--fg)">${Math.round(a*100)}</text>`});
+    s+=`<text x="${L+i*cw+cw/2}" y="${H-12}" text-anchor="middle" font-size="12.5" style="fill:var(--fg);font-weight:600">${m.name}</text>`});
+  s+=`<line x1="${L}" x2="${W-R}" y1="${y(1)}" y2="${y(1)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>`;$("chart").innerHTML=s;
+  const notes=[];cells.forEach(c=>{const a=c.nov/c.tgt,cv=c.calls/c.plan,trend=c.nov/c.sep-1;
+    if(a<0.9){const why=cv<0.8?`Doctor visits at ${pct(cv)} of plan. Check rep vacancies and call plans.`:trend<-0.1?`Sales down ${Math.round(-trend*100)}% since September. Check stock with the distributor.`:`Below target with visits on plan. Review pricing and competitor activity.`;notes.push({k:"bad",h:`${c.m.name} ${c.t}: ${pct(a)} of target`,b:why,o:a})}
+    else if(a>1.1)notes.push({k:"good",h:`${c.m.name} ${c.t}: ${pct(a)} of target`,b:`Up ${Math.round(trend*100)}% since September. Find out what worked and share it with other markets.`,o:3-a})});
+  notes.sort((p,q)=>p.o-q.o);$("notes").innerHTML=notes.length?notes.map(n=>`<li class="${n.k}"><b>${n.h}</b>${n.b}</li>`).join(""):`<li>No market is more than 10% off target.</li>`;
+  $("detail").innerHTML=`<thead><tr><th>Market</th><th>Therapy</th><th class="num">Sales</th><th class="num">Target</th><th class="num">Achieved</th><th class="num">Visits vs plan</th></tr></thead><tbody>`+cells.map(c=>{const a=c.nov/c.tgt;return`<tr><td>${c.m.name}</td><td>${c.t}</td><td class="num">${fmtUSD(c.nov)}</td><td class="num">${fmtUSD(c.tgt)}</td><td class="num"><span class="pill ${status(a)}">${pct(a)}</span></td><td class="num">${pct(c.calls/c.plan)}</td></tr>`}).join("")+"</tbody>";
+  $("sparks").innerHTML=MARKETS.map(m=>{const v=[0,1,2].map(i=>ths.reduce((a,t)=>a+cell(m.id,t)[["sep","oct","nov"][i]],0));const mn=Math.min(...v)*.95,mx=Math.max(...v)*1.05,px=i=>4+i*92,py=x=>24-(x-mn)/(mx-mn||1)*20;
+    const d=v.map((x,i)=>`${i?"L":"M"}${px(i)},${py(x)}`).join(" "),ch=v[2]/v[0]-1;
+    return`<div class="spark"><span>${m.name}</span><svg viewBox="0 0 192 28" preserveAspectRatio="none" aria-label="${m.name} trend"><path d="${d} L${px(2)},28 L${px(0)},28 Z" fill="var(--accent-soft)"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/><circle cx="${px(2)}" cy="${py(v[2])}" r="3" fill="var(--accent)"/></svg><span style="text-align:right;font-variant-numeric:tabular-nums">${(ch>=0?"+":"")+(ch*100).toFixed(0)}%</span></div>`}).join("")+`<p class="small">September to November</p>`;
+  forecast()}
+$("fm").innerHTML=MARKETS.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+function forecast(){
+  const m=$("fm").value,g=+$("fg").value/100,tg=+$("ft").value/100;$("fgv").textContent=(g>=0?"+":"")+(g*100).toFixed(1)+"%";$("ftv").textContent="+"+(tg*100).toFixed(1)+"%";
+  const ths=cur==="All"?THS:[cur];const v=[0,1,2].map(i=>ths.reduce((a,t)=>a+cell(m,t)[["sep","oct","nov"][i]],0)),t0=ths.reduce((a,t)=>a+cell(m,t).tgt,0);
+  const proj=[1,2,3].map(k=>v[2]*Math.pow(1+g,k)),tgt=[0,1,2,3].map(k=>t0*Math.pow(1+tg,k));
+  const labels=["Sep","Oct","Nov","Dec","Jan","Feb"],all=[...v,...proj],W=640,H=220,L=48,R=14,T=14,B=28,mx=Math.max(...all,...tgt)*1.15,mn=Math.min(...all,...tgt)*.8,x=i=>L+i*(W-L-R)/5,y=val=>T+(H-T-B)*(1-(val-mn)/(mx-mn));
+  let s="";for(let i=0;i<=3;i++){const val=mn+(mx-mn)*i/3;s+=`<line x1="${L}" x2="${W-R}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" text-anchor="end" font-size="11">${fmtUSD(val)}</text>`}
+  labels.forEach((l,i)=>s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11.5">${l}</text>`);
+  s+=`<path d="${tgt.map((val,i)=>`${i?"L":"M"}${x(i+2)},${y(val)}`).join(" ")}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s+=`<path d="${v.map((val,i)=>`${i?"L":"M"}${x(i)},${y(val)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  s+=`<path d="M${x(2)},${y(v[2])} ${proj.map((val,i)=>`L${x(i+3)},${y(val)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+  proj.forEach((val,i)=>s+=`<circle cx="${x(i+3)}" cy="${y(val)}" r="3.5" fill="var(--accent)"/>`);
+  s+=`<text x="${W-R}" y="${y(tgt[3])-8}" text-anchor="end" font-size="11">Target</text>`;$("fc").innerHTML=s;
+  const gap=proj[2]/tgt[3]-1,mk=MARKETS.find(q=>q.id===m).name;
+  $("fnote").textContent=`${mk}, ${cur==="All"?"all therapies":cur}: at ${(g*100).toFixed(1)}% growth a month, February lands at ${fmtUSD(proj[2])} against a target of ${fmtUSD(tgt[3])} (${gap>=0?"+":""}${(gap*100).toFixed(0)}%). ${gap<-0.1?"Growth would need to be faster to close the gap. Try a higher assumption and ask what would have to be true.":gap>0.05?"This assumption beats the target. Check whether it is realistic before relying on it.":"Close to target."}`}
+["fm","fg","ft"].forEach(id=>$(id).addEventListener("input",forecast));
+render();
+
+/* ---------- Launch tower ---------- */
+const GATES=["Registration approved","Price agreed","First batch released","Detailing aids cleared","Field training done","First order shipped","Launch"];
+const DEPS=[[],[0],[],[0],[3],[1,2],[4,5]];
+const LM=[
+ {n:"Kenya",plan:[4,6,8,10,12,14,16],done:[1,1,1,1,1,0,0],base:[4,6,8,10,12,14,16]},
+ {n:"Mexico",plan:[6,8,10,12,14,16,18],done:[1,1,1,0,0,0,0],base:[6,8,10,14,14,16,18]},
+ {n:"France",plan:[2,4,6,8,10,12,14],done:[1,1,1,1,1,0,0],base:[2,4,6,8,10,12,14]},
+ {n:"Brazil",plan:[8,10,12,14,16,18,20],done:[1,0,0,0,0,0,0],base:[9,13,12,14,16,18,20]},
+ {n:"Sri Lanka",plan:[10,12,14,16,18,20,22],done:[0,0,0,0,0,0,0],base:[16,12,14,16,18,20,22]},
+ {n:"Spain",plan:[2,4,6,8,10,12,14],done:[1,1,1,1,1,0,0],base:[2,4,6,8,10,12,14]},
+ {n:"Myanmar",plan:[12,14,16,18,20,22,24],done:[0,0,0,0,0,0,0],base:[12,14,16,18,20,22,24]},
+ {n:"South Africa",plan:[6,8,10,12,14,16,18],done:[1,1,0,0,0,0,0],base:[6,8,12,12,14,16,18]}];
+const lo={m:0,g:0,d:0};
+$("lm").innerHTML=LM.map((m,i)=>`<option value="${i}">${m.n}</option>`).join("");
+function lgates(){const open=GATES.map((g,i)=>[g,i]).filter(([g,i])=>i<6&&!LM[lo.m].done[i]);$("lg").innerHTML=open.map(([g,i])=>`<option value="${i}">${g}</option>`).join("");lo.g=open.length?open[0][1]:0;lo.d=0;$("ld").value=0;$("ld").disabled=!open.length}
+lgates();
+function fcst(mi){const m=LM[mi],f=m.base.slice();
+  if(lo.m===mi&&lo.d>0)f[lo.g]+=lo.d;
+  for(let g=0;g<7;g++){DEPS[g].forEach(d=>{const gap=Math.max(0,m.plan[g]-m.plan[d]);if(f[d]+gap>f[g]&&!m.done[g])f[g]=f[d]+gap})}return f}
+function lrender(){
+  $("ldv").textContent=lo.d+(lo.d===1?" week":" weeks");
+  const rows=LM.map((m,i)=>{const f=fcst(i),slip=f[6]-m.plan[6];return{m,i,f,slip,first:GATES.findIndex((g,k)=>f[k]-m.plan[k]>0&&!m.done[k])}});
+  const red=rows.filter(r=>r.slip>=3).length,amb=rows.filter(r=>r.slip>=1&&r.slip<3).length,ok=rows.length-red-amb,worst=Math.max(...rows.map(r=>r.slip));
+  $("ltiles").innerHTML=[["Markets on plan",ok+" of 8","launch date unchanged"],["At risk",String(amb),"1–2 weeks late"],["Late",String(red),"3+ weeks late"],["Biggest slip",worst+" wk",rows.find(r=>r.slip===worst&&worst>0)?rows.find(r=>r.slip===worst).m.n:"none"]].map(([k,v,s])=>`<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+  $("gantt").innerHTML=`<div class="grow"><span></span>${GATES.map(g=>`<span class="gh">${g}</span>`).join("")}<span class="gh">Launch slip</span></div>`+rows.map(r=>`<div class="grow"><span class="gn">${r.m.n}</span>${GATES.map((g,k)=>{const sl=r.f[k]-r.m.plan[k],c=r.m.done[k]?"done":sl>=3?"late2":sl>=1?"late1":"";return`<div class="gc ${c}"><span>Wk ${r.f[k]}</span><small>${r.m.done[k]?"done":sl>0?"+"+sl+" wk":"plan "+r.m.plan[k]}</small></div>`}).join("")}<div class="gc ${r.slip>=3?"late2":r.slip>=1?"late1":""}"><b>${r.slip>0?"+"+r.slip+" wk":"On plan"}</b></div></div>`).join("");
+  const notes=rows.filter(r=>r.slip>0).sort((a,b)=>b.slip-a.slip).map(r=>{const g=GATES[r.first]||"a gate";const dep=GATES.filter((x,k)=>k>r.first&&r.f[k]-r.m.plan[k]>0).length;
+    return`<li class="${r.slip>=3?"bad":"warn"}"><b>${r.m.n}: launch moves from week ${r.m.plan[6]} to week ${r.f[6]} (+${r.slip})</b>Started at "${g}", which is ${r.f[r.first]-r.m.plan[r.first]} week${r.f[r.first]-r.m.plan[r.first]===1?"":"s"} late, and pushes ${dep} later gate${dep===1?"":"s"}. ${r.slip>=3?"Ask the country lead for a recovery plan now, and check whether supply or training can run in parallel.":"Watch closely: a further delay would put the launch quarter at risk."}</li>`});
+  $("lnotes").innerHTML=notes.length?notes.join(""):`<li class="good"><b>All eight launches are on plan.</b>Try delaying a gate above.</li>`}
+$("lm").onchange=e=>{lo.m=+e.target.value;lgates();lrender()};$("lg").onchange=e=>{lo.g=+e.target.value;lrender()};$("ld").oninput=e=>{lo.d=+e.target.value;lrender()};
+$("lreset").onclick=()=>{lo.d=0;$("ld").value=0;lrender()};lrender();
+
+/* ---------- PM toolkit ---------- */
+const KIT={
+ plan:{label:"Brand plan starter",
+  inputs:`<label class="f">Market<select id="k1"><option>Kenya</option><option>Mexico</option><option>France</option></select></label><label class="f">Therapy<select id="k2"><option>CVD</option><option>CNS</option><option>Pain</option></select></label>`,
+  run(){const m=$("k1").value,t=$("k2").value;const ctx={CVD:["blood pressure and cholesterol checks","cardiologists and general physicians","hypertension awareness"],CNS:["depression, anxiety and neuropathic pain","psychiatrists and neurologists","mental-health awareness"],Pain:["musculoskeletal and post-operative pain","orthopaedists and general physicians","safe use of pain medicines"]}[t];
+   const pr={Kenya:"stock availability in pharmacies outside Nairobi",Mexico:"price pressure from competing brands in chains",France:"generic substitution and reimbursement changes"}[m];
+   return`<h4>Draft brand plan outline: ${t} in ${m}</h4><ul><li><b>Situation:</b> focus on ${ctx[0]}. Main audience: ${ctx[1]}. Biggest watch-out: ${pr}.</li><li><b>Three priorities:</b> (1) protect availability and presence with the top pharmacies; (2) sharpen doctor call plans around the highest-value prescribers; (3) run one ${ctx[2]} campaign, using the approved global asset.</li><li><b>Measures:</b> sales vs target, doctor visits vs plan, stock cover in weeks, campaign reach.</li><li><b>Risks:</b> supply gaps, price moves, slow approval of local materials.</li><li><b>Next 30 days:</b> agree targets with the market lead, book the review dates, list assets needing medical and regulatory approval.</li></ul><p class="review">Draft only. The product manager edits it. Claims and materials go through medical and regulatory review before use.</p>`}},
+ adapt:{label:"Adapt an approved message",
+  inputs:`<label class="f">Approved global message (English)<select id="k3"><option>Know your numbers: have your blood pressure checked at least once a year.</option></select></label><label class="f">Local language<select id="k4"><option>Spanish (Mexico)</option><option>French (France)</option></select></label>`,
+  run(){const l=$("k4").value;const t=l.startsWith("Spanish")?{txt:"Conozca sus cifras: mídase la presión arterial al menos una vez al año.",n:["Use \"usted\" in a health message to the public.","Check regional vocabulary with the local team."]}:{txt:"Connaissez vos chiffres : faites contrôler votre tension artérielle au moins une fois par an.",n:["Keep the space before the colon, as French typography requires.","Check tone against local health-authority guidance."]};
+   return`<h4>Local version: ${l}</h4><p style="font-size:16px"><b>${t.txt}</b></p><ul><li><b>Meaning check:</b> same message, same claim. Nothing added or removed.</li>${t.n.map(x=>`<li>${x}</li>`).join("")}<li><b>Checklist:</b> approved source text attached · no product claim added · local contact details added by the market team · reference and date added</li></ul><p class="review">Translation is a draft. A native speaker and the local medical and regulatory team approve the final text before use.</p>`}},
+ digest:{label:"Weekly market digest",
+  inputs:`<label class="f">Therapy<select id="k5"><option>CVD</option><option>CNS</option><option>Pain</option></select></label><label class="f">Region<select id="k6"><option>Latin America</option><option>Africa</option><option>Europe</option></select></label>`,
+  run(){const t=$("k5").value,r=$("k6").value;return`<h4>Digest: ${t}, ${r}, week of 30 November</h4><ul><li><b>Competitor:</b> a competing brand cut its list price in two pharmacy chains. <i>Source: pharmacy price check. Verify with the market team.</i></li><li><b>Regulation:</b> a health authority published updated prescribing guidance for the class. <i>Source: authority website. Medical affairs to read the full text.</i></li><li><b>Tenders:</b> one public tender opens next month. <i>Source: tender portal.</i></li><li><b>Launches:</b> a new generic was approved. <i>Source: trade press.</i></li></ul><p class="small">Every item carries its source, so the product manager can check it in a minute.</p><p class="review">Draft summary of public information only. No internal or personal data.</p>`}}};
+let kit="plan";
+function krender(){const k=KIT[kit];$("kitin").innerHTML=`<h3>${k.label}</h3><p class="small">Choose the inputs, then see the draft.</p>${k.inputs}<button class="btn" id="kgo" type="button">Draft it</button>`;$("kitout").innerHTML=`<div class="out"><p class="small">The draft appears here.</p></div>`;
+  $("kgo").onclick=()=>{$("kitout").innerHTML=`<div class="out">${k.run()}</div>`}}
+seg($("kitseg"),Object.entries(KIT).map(([id,k])=>[id,k.label]),"plan",v=>{kit=v;krender()});krender();
+
+/* ---------- Field voice ---------- */
+const NOTES=[
+ ["Kenya","CVD","en","Two pharmacies in Nakuru ran out of Telmisartan 40 by the 20th.","","Stock availability"],
+ ["Kenya","Pain","en","Doctors like Etoricoxib 90 but ask for a pack of 10 for short courses.","","Dosing and pack size"],
+ ["Kenya","CNS","en","Dr said the competitor's escitalopram is cheaper at the chain pharmacies.","","Price and reimbursement"],
+ ["Kenya","Pain","en","Three clinics asked for patient leaflets in Swahili.","","Materials and samples"],
+ ["Kenya","CVD","en","A physician asked whether ankle swelling is a known effect.","","Safety or medical question"],
+ ["Kenya","CNS","en","A psychiatrist wants a starter pack for new patients.","","Materials and samples"],
+ ["Mexico","CNS","es","Los médicos piden más muestras de Pregabalina 75.","Doctors ask for more samples of Pregabalin 75.","Materials and samples"],
+ ["Mexico","CNS","es","La farmacia cambió a la marca competidora por el precio.","The pharmacy switched to the competitor brand because of price.","Switching to a competitor"],
+ ["Mexico","CVD","es","Falta Atorvastatina 10 en tres farmacias de Monterrey.","Atorvastatin 10 is out of stock in three pharmacies in Monterrey.","Stock availability"],
+ ["Mexico","Pain","es","Prefieren Etoricoxib en presentación de 14 tabletas.","They prefer Etoricoxib in a 14-tablet pack.","Dosing and pack size"],
+ ["Mexico","CNS","es","Una paciente reportó mareo con el producto.","A patient reported dizziness with the product.","Safety or medical question"],
+ ["Mexico","CVD","es","El hospital exige un precio de licitación más bajo.","The hospital demands a lower tender price.","Price and reimbursement"],
+ ["Mexico","Pain","es","Dos médicos cambiaron a la competencia por la entrega más rápida.","Two doctors moved to the competitor for faster delivery.","Switching to a competitor"],
+ ["France","CVD","fr","Le pharmacien demande une présentation en 90 comprimés.","The pharmacist asks for a 90-tablet pack.","Dosing and pack size"],
+ ["France","Pain","fr","Les médecins préfèrent le générique du concurrent, déjà référencé.","Doctors prefer the competitor's generic, already listed.","Switching to a competitor"],
+ ["France","CNS","fr","Rupture de stock sur Escitalopram 10 mg à Lyon.","Escitalopram 10 mg is out of stock in Lyon.","Stock availability"],
+ ["France","Pain","fr","Le remboursement du générique baisse, ce qui change la marge du pharmacien.","Generic reimbursement is falling, which changes the pharmacist's margin.","Price and reimbursement"],
+ ["France","CVD","fr","Demande de documentation sur l'interaction avec un autre traitement.","Request for documentation on an interaction with another treatment.","Safety or medical question"]];
+const THEMES=["Stock availability","Price and reimbursement","Switching to a competitor","Dosing and pack size","Materials and samples","Safety or medical question"];
+let vth="All",vtheme=null;
+seg($("vfilter"),[["All","All therapies"],...THS.map(t=>[t,t])],"All",v=>{vth=v;vrender()});
+function vrender(){
+  const rows=NOTES.filter(n=>vth==="All"||n[1]===vth),max=Math.max(1,...THEMES.map(t=>rows.filter(n=>n[5]===t).length));
+  $("themes").innerHTML=THEMES.map(t=>{const c=rows.filter(n=>n[5]===t).length;return`<div class="hbar click" role="button" tabindex="0" aria-pressed="${vtheme===t}" data-t="${t}"><span>${t}</span><span class="t"><i style="width:${c/max*100}%;${t==="Safety or medical question"?"background:var(--warn)":""}"></i></span><b>${c}</b></div>`}).join("");
+  $("vmarkets").innerHTML=["Kenya","Mexico","France"].map(m=>{const r=rows.filter(n=>n[0]===m);const segs=THEMES.map((t,i)=>{const c=r.filter(n=>n[5]===t).length;return c?`<i style="width:${c/Math.max(1,r.length)*100}%;background:hsl(${215+i*22},55%,${50+i*3}%)" title="${t}: ${c}"></i>`:""}).join("");return`<div style="display:grid;gap:4px"><div class="toolbar"><b style="font-size:13px">${m}</b><span class="small">${r.length} notes</span></div><div class="stackbar">${segs}</div></div>`}).join("")+`<p class="small">Each bar splits a market's notes by theme.</p>`;
+  const list=rows.filter(n=>!vtheme||n[5]===vtheme);$("vtitle").textContent=(vtheme?vtheme:"All notes")+" · "+list.length;
+  $("vtable").innerHTML=`<thead><tr><th>Market</th><th>Therapy</th><th>Original note</th><th>English</th><th>Theme</th></tr></thead><tbody>`+list.map(n=>`<tr><td>${n[0]}</td><td>${n[1]}</td><td class="wrap-ok">${esc(n[3])}</td><td class="wrap-ok">${esc(n[4]||n[3])}</td><td><span class="pill ${n[5].startsWith("Safety")?"warn":"mute"}">${n[5]}</span>${n[5].startsWith("Safety")?" <span class=\"small\">sent to safety team</span>":""}</td></tr>`).join("")+"</tbody>"}
+function vclick(e){const b=e.target.closest(".hbar");if(!b)return;vtheme=vtheme===b.dataset.t?null:b.dataset.t;vrender()}
+$("themes").addEventListener("click",vclick);$("themes").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();vclick(e)}});vrender();
+
+/* ---------- Campaign calendar ---------- */
+const AUD=["Doctor","Patient","Pharmacy"];
+const CAMP=[
+ ["Kenya","Doctor","CVD webinar series",1,4,"G"],["Kenya","Doctor","Pain rep-led detailing",6,4,"L"],["Kenya","Patient","Hypertension awareness (radio, SMS)",3,4,"G"],["Kenya","Pharmacy","Pharmacist education",5,4,"G"],["Kenya","Pharmacy","Stock-cover visits",10,3,"L"],["Kenya","Pharmacy","Launch pack to pharmacies",1,4,"L"],["Kenya","Doctor","Pain webinar",10,3,"G"],["Kenya","Patient","SMS refill reminders",8,5,"L"],["Mexico","Patient","Social content in local language",8,5,"L"],
+ ["Mexico","Doctor","CNS case-based webinar",2,4,"G"],["Mexico","Doctor","Congress presence",9,2,"L"],["Mexico","Patient","Hypertension awareness (social, WhatsApp)",4,4,"G"],["Mexico","Pharmacy","Chain trade offer",3,4,"L"],["Mexico","Pharmacy","Pharmacist education",9,3,"G"],
+ ["France","Doctor","CVD webinar series",1,4,"G"],["France","Doctor","Pain e-detail",7,4,"G"],["France","Patient","Hypertension awareness (web)",4,4,"G"]];
+let cm="All";
+seg($("cfilter"),[["All","All markets"],["Kenya","Kenya"],["Mexico","Mexico"],["France","France"]],"All",v=>{cm=v;crender()});
+function crender(){
+  const ms=cm==="All"?["Kenya","Mexico","France"]:[cm];let html=`<span></span>`+Array.from({length:12},(_,i)=>`<span class="wk">W${i+1}</span>`).join("");let gaps=[],tot=0,cov=0,glob=0,n=0;
+  ms.forEach(m=>{html+=`<span class="au" style="grid-column:1/-1;margin-top:6px;color:var(--fg)"><b>${m}</b></span>`;
+    AUD.forEach(a=>{const it=CAMP.filter(c=>c[0]===m&&c[1]===a),occ=Array(12).fill(0);it.forEach(c=>{for(let w=c[3];w<c[3]+c[4]&&w<=12;w++)occ[w-1]++});
+      html+=`<span class="au">${a}</span>`;
+      let w=1;const sorted=it.slice().sort((p,q)=>p[3]-q[3]);let idx=0;
+      while(w<=12){const c=sorted[idx];if(c&&c[3]<=w&&w<c[3]+c[4]){const len=Math.min(c[3]+c[4],13)-w;html+=`<div class="bar ${c[5]==="G"?"g":""}" style="grid-column:span ${len}" title="${esc(c[2])}">${esc(c[2])}</div>`;w+=len;idx++}
+        else if(c&&c[3]>w){const len=c[3]-w;html+=`<div class="${len>=3?"gap":"empty"}" style="grid-column:span ${len}"></div>`;if(len>=3)gaps.push(`${m} ${a.toLowerCase()}: weeks ${w}–${c[3]-1}`);w+=len}
+        else{const len=13-w;html+=`<div class="${len>=3?"gap":"empty"}" style="grid-column:span ${len}"></div>`;if(len>=3)gaps.push(`${m} ${a.toLowerCase()}: weeks ${w}–12`);w=13}}
+      tot+=12;cov+=occ.filter(x=>x>0).length;it.forEach(c=>{n++;if(c[5]==="G")glob++})})});
+  $("cal").innerHTML=html;
+  const reuse={};CAMP.filter(c=>ms.includes(c[0])).forEach(c=>{const k=c[2].replace(/ \(.*/,"");(reuse[k]=reuse[k]||new Set()).add(c[0])});
+  const re=Object.entries(reuse).filter(([k,s])=>s.size>1);
+  $("ctiles").innerHTML=[["Campaigns",String(n),"in 12 weeks"],["Audience-weeks covered",pct(cov/tot),cov+" of "+tot],["Global assets used",pct(glob/Math.max(1,n)),glob+" of "+n+" campaigns"],["Gaps of 3+ weeks",String(gaps.length),"audience with nothing running"]].map(([k,v,s])=>`<div class="tile"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+  const notes=gaps.map(g=>`<li class="bad"><b>Gap: ${g}</b>No campaign planned. Check whether a global asset can fill it.</li>`).concat(re.map(([k,s])=>`<li class="good"><b>Reuse: "${k}" in ${[...s].join(", ")}</b>Same global asset in ${s.size} markets. Agree one production run and one approval path.</li>`));
+  $("cnotes").innerHTML=notes.join("")||`<li>No gaps found.</li>`}
+crender();
+
+/* ---------- Partners ---------- */
+const PART=[
+ ["Kenya","Partner A",104,98,5.5,38,92],["Mexico","Partner B",99,74,12.8,52,88],["Sri Lanka","Partner C",112,108,6.0,31,96],
+ ["Myanmar","Partner D",85,82,3.1,74,71],["South Africa","Partner E",101,97,7.2,45,90],["Brazil","Partner F",93,90,8.0,40,84]];
+const WL=[["Sell-in vs target",25],["Sell-out vs target",25],["Stock cover",15],["Payment days",15],["Compliance",20]];
+const W=WL.map(x=>x[1]);
+$("wsl").innerHTML=WL.map((w,i)=>`<label class="f">${w[0]}: <span id="wv${i}">${w[1]}</span><input type="range" min="0" max="50" step="5" value="${w[1]}" data-i="${i}"></label>`).join("");
+$("wsl").addEventListener("input",e=>{const i=+e.target.dataset.i;W[i]=+e.target.value;$("wv"+i).textContent=W[i];prender()});
+function prender(){
+  const sw=W.reduce((a,b)=>a+b,0)||1;
+  const rows=PART.map(p=>{const s=[Math.min(100,p[2]/1.2),Math.min(100,p[3]/1.2),Math.max(0,100-Math.abs(6-p[4])*12),Math.max(0,100-Math.max(0,p[5]-30)*1.5),p[6]];const score=s.reduce((a,v,i)=>a+v*W[i],0)/sw;return{p,s,score}}).sort((a,b)=>b.score-a.score);
+  $("ptable").innerHTML=`<thead><tr><th>#</th><th>Market</th><th>Partner</th><th class="num">Sell-in</th><th class="num">Sell-out</th><th class="num">Stock (wk)</th><th class="num">Pay (days)</th><th class="num">Compliance</th><th class="num">Score</th></tr></thead><tbody>`+rows.map((r,i)=>{const p=r.p;return`<tr><td>${i+1}</td><td>${p[0]}</td><td>${p[1]}</td><td class="num">${p[2]}%</td><td class="num">${p[3]}%</td><td class="num">${p[4]}</td><td class="num">${p[5]}</td><td class="num">${p[6]}</td><td class="num"><span class="pill ${r.score>=85?"good":r.score>=70?"warn":"bad"}">${Math.round(r.score)}</span></td></tr>`}).join("")+"</tbody>";
+  const fl=[];PART.forEach(p=>{if(p[2]-p[3]>15)fl.push(["bad",`${p[0]}, ${p[1]}: sell-in ${p[2]-p[3]} points ahead of sell-out`,`Stock may be building up in the channel (${p[4]} weeks of cover). Hold new orders and check pharmacy-level sales before shipping more.`]);
+    if(p[4]<4)fl.push(["warn",`${p[0]}, ${p[1]}: only ${p[4]} weeks of stock`,"Risk of stock-outs. Check the next shipment date."]);
+    if(p[5]>60)fl.push(["bad",`${p[0]}, ${p[1]}: pays in ${p[5]} days`,"Well beyond terms. Agree a payment plan before the next order."]);
+    if(p[6]<80)fl.push(["warn",`${p[0]}, ${p[1]}: compliance score ${p[6]}`,"Schedule a refresher on promotion and reporting rules, and review in 60 days."])});
+  $("pnotes").innerHTML=fl.length?fl.map(f=>`<li class="${f[0]}"><b>${f[1]}</b>${f[2]}</li>`).join(""):`<li class="good"><b>No flags.</b></li>`}
+prender();
+
+/* ---------- Adoption ---------- */
+const AD=[["Kenya",40,38,31,62],["Mexico",120,110,86,48],["France",55,55,49,71],["Brazil",90,72,41,33],["Sri Lanka",30,28,25,66],["South Africa",45,40,29,44]];
+let am="Brazil";
+seg($("afilter"),AD.map(a=>[a[0],a[0]]),am,v=>{am=v;arender()});
+function arender(){
+  $("funnel").innerHTML=AD.map(a=>{const tr=a[2]/a[1],ac=a[3]/a[2],q=a[4]/100;const on=a[0]===am;
+    return`<div style="display:grid;gap:5px;${on?"":"opacity:.55"}"><div class="toolbar"><b style="font-size:13.5px">${a[0]}</b><span class="small">${a[1]} reps</span></div>
+    <div class="hbar" style="grid-template-columns:110px 1fr 44px"><span>Trained</span><span class="t"><i style="width:${tr*100}%"></i></span><b>${pct(tr)}</b></div>
+    <div class="hbar" style="grid-template-columns:110px 1fr 44px"><span>Active weekly</span><span class="t"><i style="width:${a[3]/a[1]*100}%;background:var(--cns)"></i></span><b>${pct(a[3]/a[1])}</b></div>
+    <div class="hbar" style="grid-template-columns:110px 1fr 44px"><span>Quality notes</span><span class="t"><i style="width:${q*100}%;background:var(--good)"></i></span><b>${a[4]}%</b></div></div>`}).join("");
+  const a=AD.find(x=>x[0]===am),tr=a[2]/a[1],act=a[3]/a[2],q=a[4]/100,n=[];$("atitle").textContent="What to do first: "+am;
+  if(tr<.85)n.push(["bad","Training gap: "+pct(1-tr)+" of reps not yet trained","Book short sessions in the field, in the local language, and train line managers first so they can coach."]);
+  if(act<.7)n.push(["bad","Trained but not using: only "+pct(act)+" are active weekly","This usually means friction. Sit with five reps for a day, find what slows them down and fix it within two weeks."]);
+  if(q<.5)n.push(["warn","Note quality is "+a[4]+"%","Share two or three good examples, add simple prompts to the form, and review a sample of notes monthly with managers."]);
+  if(!n.length)n.push(["good","This market is in good shape","Ask the champion to share what is working with other markets."]);
+  n.push(["warn","Champion","Name one respected rep as champion, with a short monthly call to share tips."]);
+  $("anotes").innerHTML=n.map(x=>`<li class="${x[0]}"><b>${x[1]}</b>${x[2]}</li>`).join("")}
+arender();
+})();
+</script>
+
+</body></html>
